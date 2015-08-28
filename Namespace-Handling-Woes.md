@@ -47,3 +47,39 @@ but this one is not
     }
 
 because a fullname cannot be used for a field name
+
+# Java Implementation Plot Twist
+
+As stated before, avro specifies the definition of a namespace like so:
+
+> A namespace is a dot-separated sequence of such names 
+
+Meaning each portion of a period seperated namespace must be a valid name, so a namespace like the following:
+
+    $.%.!.^
+
+leading to a fullname like:
+
+    $.%.!.^.SomeName
+
+should be disallowed, as it's parts are not themselves valid names
+
+However, the java implementation doesn't appear to actually validate the namespace portion of a fullname, or namespaces in other contexts like type declarations, it happily compiles the following schema, for instance:
+
+    {"namespace": "tst.example",
+     "type": "record",
+     "name": "$.%.User",
+     "fields": [
+         {"name": "aName", "type": "string"}
+     ]
+    }
+
+Where the namespace portion of the fullname for the top level record contains some characters that don't meet the definition of name.  So there's that.
+
+# Goavro Current State
+
+Currently (as of https://github.com/linkedin/goavro/tree/ad9aa16a0ebf65af62bf3a49881a0c63340e6caa) goavro seems to have a broken attempt to handle fullnames in record definitions, complete with a failing test!
+
+I fixed the problem that is breaking that test in a commit here - https://github.com/mblinn/goavro/commit/9d6255a99eeefd4fb7d40c9b2614dadc1be66ab6, (as well as another failing test in the previous commit).  When I did so, I made it work the way I think the Java version works (ie: without doing any validation on the namespace portion of the fullname) rather than the way the Avro spec says it should work.  
+
+This doesn't attempt to handle validation of field names, which should also be validated to be names (but not fullnames). 

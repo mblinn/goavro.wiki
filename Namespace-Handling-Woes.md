@@ -17,6 +17,7 @@ Avro fairly precisely specifies a name format that applies in several situations
 A name, quoth the spec, must:
 
 > start with [A-Za-z_]
+
 > subsequently contain only [A-Za-z0-9_]
 
 Additionally, avro specifies a fullname, that is, a name prepended with a namespace.  The definition of a namespace is:
@@ -37,14 +38,12 @@ As an example the following is valid:
 
 but this one is not
 
-{"namespace": "tst.example",
- "type": "record",
- "name": "tst.someother.User",
- "fields": [
-     {"name": "invalid.spot.for.a.fullname.aName", "type": "string"}
- ]
-}
+    {"namespace": "tst.example",
+     "type": "record",
+     "name": "tst.someother.User",
+     "fields": [
+         {"name": "invalid.spot.for.a.fullname.aName", "type": "string"}
+     ]
+    }
 
 because a fullname cannot be used for a field name
-
-so the validation that a name is passed through is context dependnt, and must be split into contexts where a fullname is allowed and where a fullname is not, with appropriate validation rules for each 
